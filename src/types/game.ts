@@ -10,7 +10,7 @@ export type AnimalId =
   | 'bunny'
   | 'frog'
 
-export type WorldId = 'sunny-farm' | 'cozy-bedroom' | 'ocean-reef'
+export type WorldId = 'sunny-farm' | 'cozy-bedroom' | 'ocean-reef' | 'mountain-meadow'
 
 export type HidingSpotDef = {
   id: string
@@ -33,7 +33,7 @@ export type SceneDef = {
   id: string
   worldId: WorldId
   title: string
-  background: 'sunny-farm' | 'cozy-bedroom' | 'ocean-reef'
+  background: 'sunny-farm' | 'cozy-bedroom' | 'ocean-reef' | 'mountain-meadow'
   hidingSpots: HidingSpotDef[]
   animalPool: AnimalId[]
 }
@@ -58,6 +58,7 @@ export type GameProgress = {
   unlockedWorlds: WorldId[]
   soundMuted: boolean
   starsByScene: Record<string, number>
+  foundAnimals: AnimalId[]
   fullUnlockPurchased: boolean
 }
 

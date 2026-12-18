@@ -1,5 +1,6 @@
 import type { SceneDef, WorldDef } from '../../types/game'
 import { cozyBedroomScene } from './cozyBedroom'
+import { mountainMeadowScene } from './mountainMeadow'
 import { oceanReefScene } from './oceanReef'
 import { sunnyFarmScene } from './sunnyFarm'
 
@@ -7,6 +8,7 @@ export const SCENES: Record<string, SceneDef> = {
   [sunnyFarmScene.id]: sunnyFarmScene,
   [cozyBedroomScene.id]: cozyBedroomScene,
   [oceanReefScene.id]: oceanReefScene,
+  [mountainMeadowScene.id]: mountainMeadowScene,
 }
 
 export const WORLDS: WorldDef[] = [
@@ -27,6 +29,15 @@ export const WORLDS: WorldDef[] = [
     locked: false,
     priceLabel: 'Free',
     sceneId: cozyBedroomScene.id,
+  },
+  {
+    id: 'mountain-meadow',
+    name: 'Mountain Meadow',
+    emoji: '🏔️',
+    gradient: 'from-sky-300 via-emerald-300 to-lime-200',
+    locked: false,
+    priceLabel: 'Free',
+    sceneId: mountainMeadowScene.id,
   },
   {
     id: 'ocean-reef',

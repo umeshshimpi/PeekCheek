@@ -1,3 +1,5 @@
+import type { SurpriseSound } from '../data/surprises'
+
 type ToneShape = 'sine' | 'square' | 'triangle' | 'sawtooth'
 
 let audioCtx: AudioContext | null = null
@@ -498,15 +500,82 @@ export const sound = {
   foundCheer() {
     playCheerWhoops()
   },
+  /** Bigger cheer for 3rd find milestone */
+  milestoneCheer() {
+    playTone(523, 0.12, 'triangle', { gain: 0.16 })
+    playTone(659, 0.12, 'triangle', { gain: 0.16, delay: 0.07 })
+    playTone(784, 0.12, 'triangle', { gain: 0.18, delay: 0.14 })
+    playTone(1046, 0.22, 'triangle', { gain: 0.2, delay: 0.22 })
+    playTone(1318, 0.28, 'triangle', { gain: 0.16, delay: 0.32 })
+    playApplause(1.35)
+  },
   celebrate() {
     playTone(523, 0.14, 'triangle', { gain: 0.18 })
     playTone(659, 0.14, 'triangle', { gain: 0.18, delay: 0.08 })
     playTone(784, 0.14, 'triangle', { gain: 0.18, delay: 0.16 })
     playTone(1046, 0.28, 'triangle', { gain: 0.2, delay: 0.24 })
-    playApplause(1.4)
+    playTone(1318, 0.32, 'triangle', { gain: 0.18, delay: 0.36 })
+    playApplause(1.8)
   },
   hint() {
     playTone(440, 0.15, 'sine', { gain: 0.12, slideTo: 660 })
+  },
+  /** Hidden animal pokes out: soft "peek-a-boo" two-note call */
+  peek() {
+    playTone(620, 0.12, 'sine', { gain: 0.09, slideTo: 820 })
+    playTone(880, 0.16, 'sine', { gain: 0.08, delay: 0.16, slideTo: 700 })
+  },
+  surprise(kind: SurpriseSound) {
+    switch (kind) {
+      case 'whistle':
+        playTone(380, 0.55, 'sine', { gain: 0.1, slideTo: 1300 })
+        break
+      case 'flutter':
+        for (let i = 0; i < 9; i++) {
+          playTone(i % 2 ? 1500 : 1180, 0.05, 'sine', { gain: 0.05, delay: i * 0.05 })
+        }
+        break
+      case 'chime':
+        ;[1046, 1318, 1568, 2093].forEach((f, i) =>
+          playTone(f, 0.3, 'sine', { gain: 0.07, delay: i * 0.07 }),
+        )
+        break
+      case 'jingle':
+        ;[784, 880, 988, 1175, 988].forEach((f, i) =>
+          playTone(f, 0.14, 'triangle', { gain: 0.09, delay: i * 0.11 }),
+        )
+        break
+      case 'rainbow':
+        ;[523, 587, 659, 784, 880, 1046, 1175, 1318].forEach((f, i) =>
+          playTone(f, 0.18, 'sine', { gain: 0.07, delay: i * 0.05 }),
+        )
+        break
+      case 'bounce':
+        ;[0, 0.3, 0.52, 0.68].forEach((d, i) =>
+          playTone(200, 0.16, 'sine', { gain: 0.15 - i * 0.03, slideTo: 430, delay: d }),
+        )
+        break
+      case 'achoo':
+        playTone(330, 0.35, 'triangle', { gain: 0.07, slideTo: 560 })
+        window.setTimeout(() => {
+          playNoise(0.28, 0.16)
+          playTone(700, 0.12, 'square', { gain: 0.05, slideTo: 260 })
+        }, 380)
+        break
+      case 'bubbles':
+        for (let i = 0; i < 6; i++) {
+          playTone(380 + Math.random() * 200, 0.08, 'sine', {
+            gain: 0.08,
+            slideTo: 1000 + Math.random() * 400,
+            delay: i * 0.09 + Math.random() * 0.04,
+          })
+        }
+        break
+      case 'pop':
+        playNoise(0.05, 0.12)
+        playTone(900, 0.14, 'sine', { gain: 0.12, slideTo: 1600 })
+        break
+    }
   },
   lock() {
     playTone(220, 0.15, 'square', { gain: 0.08 })

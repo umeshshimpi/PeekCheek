@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import type { GameProgress, WorldId } from '../types/game'
 import { WORLDS } from '../data/scenes'
 import { sound } from '../utils/sound'
+import { StickerBook } from './StickerBook'
 
 type Props = {
   progress: GameProgress
@@ -72,7 +73,7 @@ export function HomeScreen({
         </div>
       </header>
 
-      <div className="relative z-10 mt-6 flex flex-1 flex-col justify-center gap-4 sm:gap-5">
+      <div className="relative z-10 mt-4 flex min-h-0 flex-1 flex-col justify-center gap-3 overflow-y-auto sm:gap-4">
         {WORLDS.map((world, i) => {
           const isLocked = world.locked && !progress.unlockedWorlds.includes(world.id) && !progress.fullUnlockPurchased
           const stars = progress.starsByScene[world.sceneId] ?? 0
@@ -131,6 +132,8 @@ export function HomeScreen({
           )
         })}
       </div>
+
+      <StickerBook progress={progress} />
     </div>
   )
 }

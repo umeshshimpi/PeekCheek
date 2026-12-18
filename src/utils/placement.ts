@@ -2,13 +2,18 @@ import type { AnimalId, HidingSpotDef, PlacedFind, SceneDef } from '../types/gam
 import { pickN, shuffle } from './random'
 
 const TARGET_COUNT = 5
+const MAX_DECOYS = 2
+/** Spots left without an animal show a random surprise each time they open. */
+const MIN_SURPRISE_SPOTS = 2
 
 export function buildRound(scene: SceneDef): {
   targets: AnimalId[]
   placements: PlacedFind[]
 } {
   const targets = pickN(scene.animalPool, TARGET_COUNT) as AnimalId[]
-  const spots = pickN(scene.hidingSpots, Math.min(scene.hidingSpots.length, TARGET_COUNT + 3))
+  const spare = scene.hidingSpots.length - TARGET_COUNT
+  const decoyCount = Math.max(0, Math.min(MAX_DECOYS, spare - MIN_SURPRISE_SPOTS))
+  const spots = pickN(scene.hidingSpots, Math.min(scene.hidingSpots.length, TARGET_COUNT + decoyCount))
   const targetSpots = spots.slice(0, targets.length)
   const decoySpots = spots.slice(targets.length)
 

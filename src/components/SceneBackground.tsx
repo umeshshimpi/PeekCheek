@@ -26,6 +26,8 @@ export function SceneBackground({ background }: Props) {
       return <CozyBedroomBg />
     case 'ocean-reef':
       return <OceanReefBg />
+    case 'mountain-meadow':
+      return <MountainMeadowBg />
   }
 }
 
@@ -1409,6 +1411,503 @@ function OceanReefBg() {
             <Kelp x={96.5} h={13} delay={0.6} color="#16a06a" />
             <Kelp x={99.6} h={8} delay={1.4} color="#2bc085" />
           </g>
+        </Art>
+      </PLayer>
+    </Stage>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* MOUNTAIN MEADOW                                                     */
+/* ------------------------------------------------------------------ */
+
+function Pine({
+  x,
+  y,
+  s = 1,
+  dark = false,
+}: {
+  x: number
+  y: number
+  s?: number
+  dark?: boolean
+}) {
+  const green = dark ? '#1f6b3a' : '#2f9e4a'
+  const mid = dark ? '#185530' : '#248a40'
+  const tip = dark ? '#3d9e5c' : '#5ecf74'
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <rect x="-.7" y="0" width="1.4" height="5.2" rx=".3" fill="#6b3d1e" />
+      <path d="M0 -11 L4.6 -3.2 H-4.6 Z" fill={tip} />
+      <path d="M0 -7.6 L5.6 -.6 H-5.6 Z" fill={green} />
+      <path d="M0 -4.2 L6.6 2.4 H-6.6 Z" fill={mid} />
+      <path d="M-1.6 -8.6 L0 -10.4 L.4 -8" fill="#caff9f" opacity=".35" />
+    </g>
+  )
+}
+
+function Sheep({
+  x,
+  y,
+  s = 1,
+  flip,
+}: {
+  x: number
+  y: number
+  s?: number
+  flip?: boolean
+}) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${(flip ? -1 : 1) * s} ${s})`}>
+      <ellipse cx="0" cy="2.4" rx="3.2" ry=".7" fill="#3d5a3a" opacity=".3" />
+      {/* fluffy body */}
+      <circle cx="-1.4" cy="0" r="1.5" fill="#fff" />
+      <circle cx="1.2" cy="-.2" r="1.6" fill="#fff" />
+      <circle cx="0" cy="-1.2" r="1.5" fill="#fff" />
+      <circle cx="-.2" cy=".6" r="1.4" fill="#f4f4f4" />
+      <circle cx="1.6" cy=".6" r="1.1" fill="#fff" />
+      {/* head */}
+      <ellipse cx="2.8" cy="-.1" rx="1.3" ry="1.1" fill="#d9c4a0" />
+      <ellipse cx="3.5" cy="-.6" rx=".45" ry=".55" fill="#c4a882" />
+      <circle cx="3.2" cy="-.2" r=".22" fill="#2a1f14" />
+      <ellipse cx="3.5" cy=".35" rx=".35" ry=".22" fill="#b08968" />
+      {/* legs */}
+      <rect x="-.9" y="1.4" width=".55" height="1.6" rx=".2" fill="#4a3728" />
+      <rect x=".6" y="1.4" width=".55" height="1.6" rx=".2" fill="#4a3728" />
+      <rect x="1.7" y="1.3" width=".5" height="1.5" rx=".2" fill="#4a3728" />
+    </g>
+  )
+}
+
+function MountainMeadowBg() {
+  return (
+    <Stage shade="rgba(30, 58, 95, 0.32)">
+      {/* FAR: alpine sky, peaks, distant pines */}
+      <PLayer depth={1.2}>
+        <Art>
+          <defs>
+            <linearGradient id="mt-sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#5eb0ef" />
+              <stop offset=".45" stopColor="#a8d8f8" />
+              <stop offset="1" stopColor="#d9f0c8" />
+            </linearGradient>
+            <linearGradient id="mt-peak-a" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#f5f8ff" />
+              <stop offset=".28" stopColor="#d7e2f5" />
+              <stop offset="1" stopColor="#6f849e" />
+            </linearGradient>
+            <linearGradient id="mt-peak-b" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#ffffff" />
+              <stop offset=".22" stopColor="#e8eef8" />
+              <stop offset="1" stopColor="#5c738c" />
+            </linearGradient>
+            <linearGradient id="mt-peak-c" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#eef4ff" />
+              <stop offset=".3" stopColor="#c5d3e8" />
+              <stop offset="1" stopColor="#7a8fa8" />
+            </linearGradient>
+            <radialGradient id="mt-sun">
+              <stop offset="0" stopColor="#fffbd0" />
+              <stop offset=".4" stopColor="#fde68a" stopOpacity=".85" />
+              <stop offset="1" stopColor="#fde68a" stopOpacity="0" />
+            </radialGradient>
+            <linearGradient id="mt-cloud" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#ffffff" />
+              <stop offset="1" stopColor="#e3eefc" />
+            </linearGradient>
+          </defs>
+          <rect width="100" height="75" fill="url(#mt-sky)" />
+          <circle cx="88" cy="8" r="16" fill="url(#mt-sun)" />
+          <circle cx="88" cy="8" r="4.6" fill="#fff7b0" />
+
+          {/* layered mountain peaks */}
+          <path d="M-5 40 L12 14 L28 40 L42 18 L58 40 L74 12 L92 40 L105 22 V48 H-5Z" fill="url(#mt-peak-c)" opacity=".75" />
+          <path d="M-5 42 L18 16 L34 42 L52 20 L70 42 L88 15 L105 40 V50 H-5Z" fill="url(#mt-peak-a)" />
+          {/* snow caps */}
+          <path d="M12 14 L18 28 L6 28 Z" fill="#fff" opacity=".9" />
+          <path d="M42 18 L48 30 L36 30 Z" fill="#fff" opacity=".85" />
+          <path d="M74 12 L81 28 L67 28 Z" fill="#fff" opacity=".92" />
+          <path d="M18 16 L24 30 L12 30 Z" fill="#fff" opacity=".55" />
+          <path d="M88 15 L94 29 L82 29 Z" fill="#fff" opacity=".7" />
+
+          {/* nearest big peak */}
+          <path d="M30 46 L52 8 L74 46 Z" fill="url(#mt-peak-b)" />
+          <path d="M52 8 L58 22 L46 22 Z" fill="#fff" />
+          <path d="M48 18 L52 10 L56 20 L52 24 Z" fill="#e8f0ff" opacity=".8" />
+          {/* ridge shadow */}
+          <path d="M52 8 L74 46 L60 46 Z" fill="#4a5f78" opacity=".28" />
+
+          <motion.g animate={{ x: [0, 6, 0] }} transition={{ duration: 48, repeat: Infinity, ease: 'easeInOut' }}>
+            <g transform="translate(18 10)">
+              <circle cx="-3" cy="0" r="2.8" fill="url(#mt-cloud)" />
+              <circle cx="1" cy="-1.4" r="3.4" fill="url(#mt-cloud)" />
+              <circle cx="5" cy="0" r="2.6" fill="url(#mt-cloud)" />
+            </g>
+          </motion.g>
+          <motion.g animate={{ x: [0, -5, 0] }} transition={{ duration: 56, repeat: Infinity, ease: 'easeInOut' }}>
+            <g transform="translate(68 16) scale(.75)">
+              <circle cx="-3" cy="0" r="2.8" fill="url(#mt-cloud)" />
+              <circle cx="1" cy="-1.4" r="3.4" fill="url(#mt-cloud)" />
+              <circle cx="5" cy="0" r="2.6" fill="url(#mt-cloud)" />
+            </g>
+          </motion.g>
+
+          {/* far tree line */}
+          {[
+            [4, 38, 0.55],
+            [9, 39, 0.45],
+            [14, 38.5, 0.5],
+            [78, 39, 0.5],
+            [84, 38, 0.6],
+            [90, 39, 0.45],
+            [96, 38.5, 0.55],
+          ].map(([x, y, s], i) => (
+            <Pine key={i} x={x as number} y={y as number} s={s as number} dark />
+          ))}
+        </Art>
+      </PLayer>
+
+      {/* MID: foothills + meadow strip + lake shine */}
+      <PLayer depth={0.55}>
+        <Art>
+          <defs>
+            <linearGradient id="mt-foothill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#7ecf7a" />
+              <stop offset="1" stopColor="#4aa85a" />
+            </linearGradient>
+            <linearGradient id="mt-meadow" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#9be06a" />
+              <stop offset="1" stopColor="#5cbc4a" />
+            </linearGradient>
+          </defs>
+          <path d="M-5 42 Q20 36 40 41 T80 38 T105 42 V56 H-5Z" fill="url(#mt-foothill)" />
+          {[6, 12, 18, 24, 70, 76, 82, 88, 94].map((x, i) => (
+            <Pine key={x} x={x} y={41 + (i % 3)} s={0.7 + (i % 3) * 0.08} />
+          ))}
+          <path d="M-5 48 Q30 44 55 48 T105 46 V62 H-5Z" fill="url(#mt-meadow)" />
+          {/* distant sheep silhouettes */}
+          <Sheep x={44} y={46} s={0.55} />
+          <Sheep x={50} y={47} s={0.5} flip />
+          <Sheep x={62} y={46.5} s={0.52} />
+        </Art>
+      </PLayer>
+
+      {/* MAIN: lake, cabin, tent, trees, rocks, sheep — aligned to flaps */}
+      <StaticLayer>
+        <Art>
+          <defs>
+            <linearGradient id="mt-ground" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#8fd85c" />
+              <stop offset="1" stopColor="#3da83a" />
+            </linearGradient>
+            <linearGradient id="mt-lake" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#7fdcff" />
+              <stop offset=".45" stopColor="#38b0e8" />
+              <stop offset="1" stopColor="#1a7ab0" />
+            </linearGradient>
+            <linearGradient id="mt-cabin" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stopColor="#c48a4e" />
+              <stop offset="1" stopColor="#8a5528" />
+            </linearGradient>
+            <linearGradient id="mt-cabin-side" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stopColor="#7a4620" />
+              <stop offset="1" stopColor="#5a3014" />
+            </linearGradient>
+            <linearGradient id="mt-roof" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#8b3a2a" />
+              <stop offset="1" stopColor="#5a2018" />
+            </linearGradient>
+            <linearGradient id="mt-tent" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stopColor="#f0c070" />
+              <stop offset=".5" stopColor="#e8a848" />
+              <stop offset="1" stopColor="#c87828" />
+            </linearGradient>
+            <linearGradient id="mt-rock" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor="#b8c0cc" />
+              <stop offset="1" stopColor="#6a7384" />
+            </linearGradient>
+            <radialGradient id="mt-bush" cx=".4" cy=".3" r=".9">
+              <stop offset="0" stopColor="#7be060" />
+              <stop offset="1" stopColor="#1f8a3a" />
+            </radialGradient>
+            <radialGradient id="mt-fire" cx=".5" cy=".7" r=".7">
+              <stop offset="0" stopColor="#fff3a0" />
+              <stop offset=".45" stopColor="#ff9a2e" />
+              <stop offset="1" stopColor="#ff5a1a" stopOpacity="0" />
+            </radialGradient>
+            <filter id="mt-blur" x="-30%" y="-100%" width="160%" height="300%">
+              <feGaussianBlur stdDeviation=".8" />
+            </filter>
+            <filter id="mt-drop" x="-20%" y="-20%" width="150%" height="150%">
+              <feDropShadow dx=".5" dy=".8" stdDeviation=".55" floodColor="#14532d" floodOpacity=".35" />
+            </filter>
+            <clipPath id="mt-ground-clip">
+              <path d="M0 44 Q30 41 55 44 T100 42 V75 H0Z" />
+            </clipPath>
+          </defs>
+
+          {/* meadow ground */}
+          <path d="M0 44 Q30 41 55 44 T100 42 V75 H0Z" fill="url(#mt-ground)" />
+          <g clipPath="url(#mt-ground-clip)">
+            {Array.from({ length: 14 }).map((_, k) => {
+              const i = k - 7
+              if (i % 2 !== 0) return null
+              return (
+                <polygon
+                  key={k}
+                  points={`50,42 ${50 + i * 14},75 ${50 + (i + 1) * 14},75`}
+                  fill="#fff"
+                  opacity=".08"
+                />
+              )
+            })}
+          </g>
+
+          {/* lake (center — lake-rock sits on near shore) */}
+          <ellipse cx="52" cy="46" rx="22" ry="8.5" fill="#14532d" opacity=".2" filter="url(#mt-blur)" />
+          <ellipse cx="52" cy="45" rx="21" ry="7.8" fill="url(#mt-lake)" />
+          <ellipse cx="48" cy="42.5" rx="10" ry="2.4" fill="#c8f0ff" opacity=".45" />
+          <motion.ellipse
+            cx="56"
+            cy="44"
+            rx="6"
+            ry="1.2"
+            fill="#fff"
+            opacity=".25"
+            animate={{ cx: [54, 58, 54], opacity: [0.15, 0.35, 0.15] }}
+            transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
+          />
+          {/* lily pads */}
+          <ellipse cx="44" cy="46.5" rx="2.2" ry="1.1" fill="#3da84a" transform="rotate(-15 44 46.5)" />
+          <ellipse cx="58" cy="47" rx="1.8" ry=".9" fill="#2f9e44" transform="rotate(20 58 47)" />
+          <circle cx="44.6" cy="46.2" r=".45" fill="#ff6fa6" />
+
+          {/* pine tree (spot 6-20 / y15-37.5) */}
+          <ellipse cx="13" cy="43.5" rx="8" ry="1.4" fill="#14532d" opacity=".4" filter="url(#mt-blur)" />
+          <g filter="url(#mt-drop)">
+            <Pine x={13} y={38} s={2.15} />
+            <Pine x={8} y={40} s={1.35} />
+            <Pine x={18} y={40.5} s={1.2} />
+          </g>
+
+          {/* cabin (spot 26-42 / y22.5-43.5) */}
+          <ellipse cx="35" cy="45" rx="12" ry="1.6" fill="#14532d" opacity=".4" filter="url(#mt-blur)" />
+          <g filter="url(#mt-drop)">
+            {/* side face */}
+            <path d="M41 28 L48 31 L48 44 L41 45.5 Z" fill="url(#mt-cabin-side)" />
+            <path d="M34 18 L41 20.5 L49.5 30.5 L42 28 Z" fill="url(#mt-roof)" />
+            {/* front */}
+            <rect x="26" y="28" width="15" height="17.5" fill="url(#mt-cabin)" />
+            {[28, 30.5, 33, 35.5, 38].map((lx) => (
+              <line key={lx} x1={lx} y1="28.4" x2={lx} y2="45.2" stroke="#6b3d1e" strokeWidth=".2" opacity=".5" />
+            ))}
+            <path d="M24.8 28.4 L34 16.8 L43.2 28.4" fill="none" stroke="#fff" strokeWidth=".9" strokeLinejoin="round" />
+            <path d="M24.8 28.4 L34 16.8 L43.2 28.4 Z" fill="url(#mt-roof)" />
+            {/* door */}
+            <rect x="30.4" y="34" width="6.2" height="11.5" rx=".4" fill="#4a2814" stroke="#fff" strokeWidth=".55" />
+            <circle cx="35.4" cy="40" r=".45" fill="#f4b942" />
+            {/* window */}
+            <rect x="27.2" y="31.2" width="3.4" height="3.4" rx=".3" fill="#ffe9a8" stroke="#fff" strokeWidth=".45" />
+            <path d="M28.9 31.2 V34.6 M27.2 32.9 H30.6" stroke="#fff" strokeWidth=".25" />
+            {/* chimney */}
+            <rect x="38.4" y="20" width="2.4" height="6" fill="#8a5a3a" />
+            <rect x="37.8" y="19.2" width="3.6" height="1.2" fill="#6b3d1e" />
+          </g>
+          {[0, 1, 2].map((i) => (
+            <motion.circle
+              key={i}
+              cx="39.6"
+              cy="19"
+              r=".9"
+              fill="#d0d5dc"
+              initial={{ opacity: 0 }}
+              animate={{ y: [0, -8], opacity: [0.7, 0], scale: [0.6, 2.2] }}
+              transition={{ duration: 3.2, delay: i * 1.05, repeat: Infinity, ease: 'easeOut' }}
+            />
+          ))}
+
+          {/* tent (spot 74-90 / y25.5-45) */}
+          <ellipse cx="82" cy="47" rx="10" ry="1.4" fill="#14532d" opacity=".4" filter="url(#mt-blur)" />
+          <g filter="url(#mt-drop)">
+            <path d="M74 46.5 L82 26 L90 46.5 Z" fill="url(#mt-tent)" />
+            <path d="M82 26 L90 46.5 L85.5 46.5 Z" fill="#a86820" opacity=".55" />
+            {/* open flap */}
+            <path d="M79.2 46.5 L82 33.5 L84.8 46.5 Z" fill="#4a2814" />
+            <path d="M79.2 46.5 L80.4 36 L82 33.5" fill="#f5d9a0" opacity=".85" />
+            <path d="M84.8 46.5 L83.6 36 L82 33.5" fill="#e8b86a" opacity=".7" />
+            {/* stakes / ropes */}
+            <line x1="74.2" y1="46.2" x2="71.5" y2="48.5" stroke="#6b3d1e" strokeWidth=".35" />
+            <line x1="89.8" y1="46.2" x2="92.5" y2="48.5" stroke="#6b3d1e" strokeWidth=".35" />
+            <circle cx="71.5" cy="48.5" r=".4" fill="#4a2814" />
+            <circle cx="92.5" cy="48.5" r=".4" fill="#4a2814" />
+            <path d="M74 46.5 L82 26 L90 46.5" fill="none" stroke="#fff3d6" strokeWidth=".45" strokeLinejoin="round" />
+          </g>
+
+          {/* lake rock (spot 46-60 / y36-49.5) */}
+          <ellipse cx="53" cy="50.5" rx="8" ry="1.2" fill="#14532d" opacity=".35" filter="url(#mt-blur)" />
+          <g filter="url(#mt-drop)">
+            <path d="M46.5 49.5 Q47 42 53 41.5 Q59 42 59.5 49.5 Q53 52.5 46.5 49.5Z" fill="url(#mt-rock)" />
+            <path d="M48 45 Q53 43.2 57.5 45" fill="none" stroke="#e0e6f0" strokeWidth=".4" opacity=".7" />
+            <circle cx="50" cy="46.5" r=".7" fill="#d0d6e0" opacity=".55" />
+            <ellipse cx="55" cy="50.2" rx="2.4" ry=".7" fill="#7fdcff" opacity=".35" />
+          </g>
+
+          {/* boulder (spot 8-22 / y40.5-54) */}
+          <ellipse cx="15" cy="55" rx="8" ry="1.3" fill="#14532d" opacity=".4" filter="url(#mt-blur)" />
+          <g filter="url(#mt-drop)">
+            <path d="M8.5 54.5 Q8 47 14 45 Q20 43.5 21.5 49 Q22.5 54 18 55.5 Q13 56.5 8.5 54.5Z" fill="url(#mt-rock)" />
+            <path d="M10.5 49 Q14 46.5 18 48" fill="none" stroke="#dde2ea" strokeWidth=".4" opacity=".65" />
+            <circle cx="12.5" cy="51" r=".8" fill="#c8ced8" opacity=".5" />
+            <circle cx="17" cy="50" r=".55" fill="#c8ced8" opacity=".45" />
+          </g>
+
+          {/* grazing sheep (spot 58-72 / y42-54) */}
+          <ellipse cx="65" cy="55.5" rx="9" ry="1.2" fill="#14532d" opacity=".35" filter="url(#mt-blur)" />
+          <g filter="url(#mt-drop)">
+            <Sheep x={61} y={52.5} s={1.15} />
+            <Sheep x={67.5} y={53.2} s={1} flip />
+            <Sheep x={70.5} y={51.8} s={0.85} />
+          </g>
+          {/* tiny grass nibble marks */}
+          {[59, 64, 69].map((x) => (
+            <path key={x} d={`M${x} 55.2 q.6 -1.2 1.2 0`} fill="none" stroke="#2f9e44" strokeWidth=".35" />
+          ))}
+
+          {/* campfire (spot 82-94 / y42-54) */}
+          <ellipse cx="88" cy="55.5" rx="6" ry="1" fill="#14532d" opacity=".4" filter="url(#mt-blur)" />
+          <g filter="url(#mt-drop)">
+            <rect x="84.2" y="53.6" width="5.2" height="1.1" rx=".4" fill="#6b3d1e" transform="rotate(-28 86.8 54.2)" />
+            <rect x="86.6" y="53.4" width="5.4" height="1.1" rx=".4" fill="#8a5528" transform="rotate(32 89.3 54)" />
+            <rect x="85.4" y="54.2" width="5" height="1" rx=".4" fill="#5a3014" transform="rotate(-8 87.9 54.7)" />
+            <circle cx="88" cy="51.5" r="4.2" fill="url(#mt-fire)" />
+            <motion.path
+              d="M88 54.2 Q86.4 51.5 88 48.5 Q89.6 51.5 88 54.2Z"
+              fill="#ff9a2e"
+              animate={{ d: [
+                'M88 54.2 Q86.4 51.5 88 48.5 Q89.6 51.5 88 54.2Z',
+                'M88 54.2 Q86.2 51 88 47.6 Q90 51.2 88 54.2Z',
+                'M88 54.2 Q86.4 51.5 88 48.5 Q89.6 51.5 88 54.2Z',
+              ] }}
+              transition={{ duration: 0.7, repeat: Infinity, ease: 'easeInOut' }}
+            />
+            <motion.path
+              d="M88 53.6 Q87.2 51.6 88 50 Q88.8 51.6 88 53.6Z"
+              fill="#fff3a0"
+              animate={{ opacity: [0.7, 1, 0.7] }}
+              transition={{ duration: 0.55, repeat: Infinity }}
+            />
+          </g>
+          {[0, 1, 2].map((i) => (
+            <motion.circle
+              key={i}
+              cx={87.2 + i * 0.6}
+              cy="48"
+              r=".45"
+              fill="#ff9a2e"
+              animate={{ y: [0, -7], opacity: [0.8, 0], x: [0, (i - 1) * 2] }}
+              transition={{ duration: 2.1, delay: i * 0.55, repeat: Infinity, ease: 'easeOut' }}
+            />
+          ))}
+
+          {/* berry bush (spot 36-48 / y46.5-57) */}
+          <ellipse cx="42" cy="58.5" rx="7" ry="1.1" fill="#14532d" opacity=".4" filter="url(#mt-blur)" />
+          <g filter="url(#mt-drop)">
+            <ellipse cx="40" cy="54" rx="4.2" ry="3.4" fill="url(#mt-bush)" />
+            <ellipse cx="44.5" cy="54.5" rx="3.6" ry="3" fill="url(#mt-bush)" />
+            <ellipse cx="42" cy="52.2" rx="3.2" ry="2.6" fill="#5ecf74" />
+            {[
+              [39.2, 53],
+              [41.5, 52],
+              [44, 53.5],
+              [42.8, 55.2],
+              [40, 55],
+            ].map(([cx, cy], i) => (
+              <circle key={i} cx={cx} cy={cy} r=".55" fill="#d6285a" />
+            ))}
+          </g>
+
+          {/* fallen log (spot 20-34 / y48-58.5) */}
+          <ellipse cx="27" cy="59.5" rx="8" ry="1.1" fill="#14532d" opacity=".4" filter="url(#mt-blur)" />
+          <g filter="url(#mt-drop)">
+            <path d="M20.5 56.5 Q21 53.5 27 53 Q33 52.8 33.5 56 Q33 58.5 27 58.8 Q21 58.6 20.5 56.5Z" fill="#8a5528" />
+            <ellipse cx="20.8" cy="56.5" rx="1.1" ry="1.6" fill="#c49a68" />
+            <ellipse cx="20.8" cy="56.5" rx=".55" ry=".8" fill="#6b3d1e" />
+            <path d="M22.5 54.2 Q27 53.6 31.5 54.4" fill="none" stroke="#6b3d1e" strokeWidth=".3" opacity=".6" />
+            <circle cx="25" cy="55.5" r=".4" fill="#5a3014" opacity=".5" />
+            <circle cx="29" cy="55.8" r=".35" fill="#5a3014" opacity=".45" />
+            {/* mushrooms */}
+            <path d="M31.2 55.2 Q31.2 53.6 32.4 53.6 Q33.6 53.6 33.6 55.2 Z" fill="#f08080" />
+            <rect x="32.1" y="55" width=".6" height="1.2" fill="#f5e6d0" />
+          </g>
+        </Art>
+      </StaticLayer>
+
+      {/* FOREGROUND: wildflowers, grass, near pines */}
+      <PLayer depth={-1.4}>
+        <Art>
+          <defs>
+            <radialGradient id="mt-fg-bush" cx=".4" cy=".3" r=".9">
+              <stop offset="0" stopColor="#7be060" />
+              <stop offset="1" stopColor="#1f8a3a" />
+            </radialGradient>
+          </defs>
+          <ellipse cx="2" cy="73" rx="10" ry="5.5" fill="url(#mt-fg-bush)" />
+          <ellipse cx="10" cy="75" rx="7" ry="4" fill="url(#mt-fg-bush)" />
+          <ellipse cx="98" cy="73" rx="10" ry="5.5" fill="url(#mt-fg-bush)" />
+          <ellipse cx="90" cy="75" rx="7" ry="4" fill="url(#mt-fg-bush)" />
+          <Pine x={3} y={68} s={1.1} />
+          <Pine x={97} y={68.5} s={1} />
+
+          {Array.from({ length: 40 }).map((_, i) => {
+            const x = i * 2.5 + (i % 3) * 0.3
+            const h = 2 + (i % 4) * 0.85
+            const lean = i % 2 ? 0.6 : -0.6
+            return (
+              <polygon
+                key={i}
+                points={`${x - 0.65},75 ${x + 0.65},75 ${x + lean},${75 - h}`}
+                fill={i % 3 ? '#3aa63f' : '#58c24a'}
+              />
+            )
+          })}
+
+          {[
+            [22, 71.5, '#ff6fa6'],
+            [34, 72.2, '#ffd23f'],
+            [48, 71.8, '#ffffff'],
+            [62, 72.5, '#a78bfa'],
+            [76, 71.6, '#ff8a65'],
+          ].map(([cx, cy, c], i) => (
+            <g key={i}>
+              <line x1={cx as number} y1="75" x2={cx as number} y2={cy as number} stroke="#2f9e44" strokeWidth=".4" />
+              {[0, 72, 144, 216, 288].map((a) => (
+                <ellipse
+                  key={a}
+                  cx={cx as number}
+                  cy={(cy as number) - 0.9}
+                  rx=".55"
+                  ry=".9"
+                  fill={c as string}
+                  transform={`rotate(${a} ${cx} ${cy})`}
+                />
+              ))}
+              <circle cx={cx as number} cy={cy as number} r=".4" fill="#fff4b0" />
+            </g>
+          ))}
+
+          {/* near grazing sheep walking gently */}
+          <motion.g
+            animate={{ x: [0, 4, 0] }}
+            transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
+          >
+            <Sheep x={40} y={70} s={0.9} />
+          </motion.g>
+          <motion.g
+            animate={{ x: [0, -3, 0] }}
+            transition={{ duration: 12, repeat: Infinity, ease: 'easeInOut', delay: 1.5 }}
+          >
+            <Sheep x={52} y={71} s={0.8} flip />
+          </motion.g>
         </Art>
       </PLayer>
     </Stage>

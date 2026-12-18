@@ -4,11 +4,14 @@ import { AnimatePresence, motion } from 'framer-motion'
 import type { AnimalId, GameProgress } from '../types/game'
 import { ANIMALS } from '../data/animals'
 import { getScene } from '../data/scenes'
+import { pickSurprise, type SurpriseDef } from '../data/surprises'
 import { buildRound } from '../utils/placement'
+import { starsFromHints } from '../utils/storage'
 import { sound } from '../utils/sound'
 import { AnimalSvg } from './AnimalSvg'
 import { CelebrationModal } from './CelebrationModal'
-import { HidingSpot } from './HidingSpot'
+import { FindBurst } from './FindBurst'
+import { HidingSpot, type PeekDirection } from './HidingSpot'
 import { SceneBackground } from './SceneBackground'
 
 type Props = {
@@ -16,13 +19,19 @@ type Props = {
   progress: GameProgress
   onToggleMute: () => void
   onHome: () => void
-  onComplete: (sceneId: string, stars: number) => void
+  onComplete: (sceneId: string, stars: number, foundThisRound: AnimalId[]) => void
 }
 
 type SpotState = {
   open: boolean
   collected: boolean
 }
+
+/** A hidden animal only peeks out once the child has been idle this long. */
+const PEEK_IDLE_MS = 6000
+const PEEK_GAP_MS = 5000
+const PEEK_DURATION_MS = 1700
+const SURPRISE_OPEN_MS = 1700
 
 export function ScenePlayer({ sceneId, progress, onToggleMute, onHome, onComplete }: Props) {
   const scene = getScene(sceneId)
@@ -37,9 +46,25 @@ export function ScenePlayer({ sceneId, progress, onToggleMute, onHome, onComplet
   const [spotState, setSpotState] = useState<Record<string, SpotState>>({})
   const [found, setFound] = useState<AnimalId[]>([])
   const [hintSpotId, setHintSpotId] = useState<string | null>(null)
+  const [idleTeaseIds, setIdleTeaseIds] = useState<string[]>([])
+  const [hintsUsed, setHintsUsed] = useState(0)
   const [celebrating, setCelebrating] = useState(false)
+  const [earnedStars, setEarnedStars] = useState(3)
+  const [newStickers, setNewStickers] = useState(0)
+  const [burst, setBurst] = useState<'third' | 'fifth' | null>(null)
   const [flying, setFlying] = useState<{ animalId: AnimalId; key: number } | null>(null)
+  const [surprises, setSurprises] = useState<Record<string, { def: SurpriseDef; key: number }>>({})
+  const [peek, setPeek] = useState<{ spotId: string; dir: PeekDirection } | null>(null)
+  const lastActionAt = useRef(0)
+  const lastPeekAt = useRef(0)
   const closeTimers = useRef<Record<string, number>>({})
+  const completed = useRef(false)
+  const foundRef = useRef<AnimalId[]>([])
+  const hintsRef = useRef(0)
+  const spotStateRef = useRef(spotState)
+  useEffect(() => {
+    spotStateRef.current = spotState
+  }, [spotState])
 
   const resetRound = useCallback(() => {
     Object.values(closeTimers.current).forEach((t) => window.clearTimeout(t))
@@ -47,14 +72,101 @@ export function ScenePlayer({ sceneId, progress, onToggleMute, onHome, onComplet
     setSpotState({})
     setFound([])
     setHintSpotId(null)
+    setIdleTeaseIds([])
+    setHintsUsed(0)
     setCelebrating(false)
+    setEarnedStars(3)
+    setNewStickers(0)
+    setBurst(null)
     setFlying(null)
+    setSurprises({})
+    setPeek(null)
+    lastActionAt.current = performance.now()
+    completed.current = false
+    foundRef.current = []
+    hintsRef.current = 0
     setSeed((s) => s + 1)
   }, [])
 
   useEffect(() => () => {
     Object.values(closeTimers.current).forEach((t) => window.clearTimeout(t))
   }, [])
+
+  // Idle tease: 1–2 closed flaps occasionally wiggle
+  useEffect(() => {
+    if (celebrating) return
+    const tick = () => {
+      const state = spotStateRef.current
+      const closed = scene.hidingSpots
+        .map((s) => s.id)
+        .filter((id) => !state[id]?.open && !state[id]?.collected)
+      if (closed.length === 0) {
+        setIdleTeaseIds([])
+        return
+      }
+      const shuffled = [...closed].sort(() => Math.random() - 0.5)
+      setIdleTeaseIds(shuffled.slice(0, Math.min(2, shuffled.length)))
+      window.setTimeout(() => setIdleTeaseIds([]), 1200)
+    }
+    const id = window.setInterval(tick, 4200)
+    const first = window.setTimeout(tick, 1800)
+    return () => {
+      window.clearInterval(id)
+      window.clearTimeout(first)
+    }
+  }, [scene.hidingSpots, celebrating, seed])
+
+  // Peek-out tease: when the child goes quiet, an unfound animal pokes out of its spot
+  useEffect(() => {
+    if (celebrating) return
+    lastActionAt.current = performance.now()
+    let clearPeek: number | undefined
+    const id = window.setInterval(() => {
+      const now = performance.now()
+      if (completed.current) return
+      if (now - lastActionAt.current < PEEK_IDLE_MS || now - lastPeekAt.current < PEEK_GAP_MS) return
+
+      const state = spotStateRef.current
+      const candidates = round.placements.filter(
+        (p) => p.isTarget && !foundRef.current.includes(p.animalId) && !state[p.spotId]?.open,
+      )
+      if (candidates.length === 0) return
+      const pick = candidates[Math.floor(Math.random() * candidates.length)]
+      const spot = scene.hidingSpots.find((s) => s.id === pick.spotId)
+      if (!spot) return
+
+      const dirs: PeekDirection[] = ['top']
+      if (spot.x > 12) dirs.push('left')
+      if (spot.x + spot.width < 88) dirs.push('right')
+
+      lastPeekAt.current = now
+      setPeek({ spotId: pick.spotId, dir: dirs[Math.floor(Math.random() * dirs.length)] })
+      sound.peek()
+      clearPeek = window.setTimeout(() => setPeek(null), PEEK_DURATION_MS)
+    }, 1000)
+    return () => {
+      window.clearInterval(id)
+      window.clearTimeout(clearPeek)
+    }
+  }, [round, scene.hidingSpots, celebrating])
+
+  const markAction = () => {
+    lastActionAt.current = performance.now()
+    setPeek(null)
+  }
+
+  const openSurprise = (spotId: string) => {
+    const def = pickSurprise(scene.background, surprises[spotId]?.def.id)
+    sound.flap()
+    sound.surprise(def.sound)
+    setSurprises((prev) => ({ ...prev, [spotId]: { def, key: Date.now() } }))
+    setSpotState((prev) => ({ ...prev, [spotId]: { open: true, collected: false } }))
+    if (closeTimers.current[spotId]) window.clearTimeout(closeTimers.current[spotId])
+    closeTimers.current[spotId] = window.setTimeout(() => {
+      setSpotState((prev) => ({ ...prev, [spotId]: { open: false, collected: false } }))
+      sound.rustle()
+    }, SURPRISE_OPEN_MS)
+  }
 
   const remainingTargets = round.targets.filter((id) => !found.includes(id))
 
@@ -67,6 +179,7 @@ export function ScenePlayer({ sceneId, progress, onToggleMute, onHome, onComplet
       [spotId]: { open: true, collected: prev[spotId]?.collected ?? false },
     }))
     setHintSpotId(null)
+    setIdleTeaseIds((ids) => ids.filter((id) => id !== spotId))
 
     if (placement?.animalId) {
       const animal = ANIMALS[placement.animalId]
@@ -87,8 +200,24 @@ export function ScenePlayer({ sceneId, progress, onToggleMute, onHome, onComplet
     }
   }
 
+  const finishRound = (nextFound: AnimalId[], hints: number) => {
+    if (completed.current) return
+    completed.current = true
+    const stars = starsFromHints(hints)
+    const already = new Set(progress.foundAnimals)
+    const fresh = nextFound.filter((id) => !already.has(id)).length
+    setEarnedStars(stars)
+    setNewStickers(fresh)
+    sound.celebrate()
+    setBurst('fifth')
+    window.setTimeout(() => {
+      setCelebrating(true)
+      onComplete(sceneId, stars, nextFound)
+    }, 900)
+  }
+
   const collectAnimal = (spotId: string, animalId: AnimalId) => {
-    if (found.includes(animalId)) return
+    if (foundRef.current.includes(animalId) || completed.current) return
 
     setFlying({ animalId, key: Date.now() })
     setSpotState((prev) => ({
@@ -96,25 +225,31 @@ export function ScenePlayer({ sceneId, progress, onToggleMute, onHome, onComplet
       [spotId]: { open: true, collected: true },
     }))
 
-    const nextFound = [...found, animalId]
+    const nextFound = [...foundRef.current, animalId]
+    foundRef.current = nextFound
     setFound(nextFound)
 
+    if (nextFound.length === 3 && nextFound.length < round.targets.length) {
+      sound.milestoneCheer()
+      setBurst('third')
+    }
+
     if (nextFound.length >= round.targets.length) {
-      window.setTimeout(() => {
-        sound.celebrate()
-        setCelebrating(true)
-        onComplete(sceneId, 3)
-      }, 550)
+      finishRound(nextFound, hintsRef.current)
     }
   }
 
   const onHint = () => {
+    if (completed.current) return
     const unfound = round.placements.filter(
-      (p) => p.isTarget && !found.includes(p.animalId) && !spotState[p.spotId]?.open,
+      (p) => p.isTarget && !foundRef.current.includes(p.animalId) && !spotState[p.spotId]?.open,
     )
     if (unfound.length === 0) return
+    markAction()
     const pick = unfound[Math.floor(Math.random() * unfound.length)]
     sound.hint()
+    hintsRef.current += 1
+    setHintsUsed(hintsRef.current)
     setHintSpotId(pick.spotId)
     window.setTimeout(() => setHintSpotId(null), 900)
   }
@@ -129,7 +264,6 @@ export function ScenePlayer({ sceneId, progress, onToggleMute, onHome, onComplet
         paddingRight: 'max(0.5rem, var(--safe-right))',
       }}
     >
-      {/* Top bar */}
       <div className="relative z-20 flex items-center justify-between gap-2 px-1 pb-2">
         <button
           type="button"
@@ -151,10 +285,15 @@ export function ScenePlayer({ sceneId, progress, onToggleMute, onHome, onComplet
           <button
             type="button"
             onClick={onHint}
-            className="flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-300 text-amber-950 shadow"
+            className="relative flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-300 text-amber-950 shadow"
             aria-label="Hint"
           >
             <Lightbulb size={28} />
+            {hintsUsed > 0 && (
+              <span className="absolute -right-1 -top-1 flex h-6 min-w-6 items-center justify-center rounded-full bg-rose-500 px-1 text-xs font-black text-white">
+                {hintsUsed}
+              </span>
+            )}
           </button>
           <button
             type="button"
@@ -170,7 +309,6 @@ export function ScenePlayer({ sceneId, progress, onToggleMute, onHome, onComplet
         </div>
       </div>
 
-      {/* Aspect-safe canvas */}
       <div className="relative mx-auto flex min-h-0 w-full flex-1 items-center justify-center">
         <div
           className="relative aspect-[4/3] w-full max-h-full overflow-hidden rounded-3xl shadow-2xl"
@@ -181,9 +319,6 @@ export function ScenePlayer({ sceneId, progress, onToggleMute, onHome, onComplet
           {scene.hidingSpots.map((spot) => {
             const placement = placementBySpot.get(spot.id)
             const state = spotState[spot.id]
-            if (!placement && !state?.open) {
-              // Empty spots still peekable for fun
-            }
             const animalId = placement?.animalId ?? null
             const isTarget = placement?.isTarget ?? false
 
@@ -194,22 +329,18 @@ export function ScenePlayer({ sceneId, progress, onToggleMute, onHome, onComplet
                 open={Boolean(state?.open)}
                 collected={Boolean(state?.collected)}
                 wiggle={hintSpotId === spot.id}
+                idleTease={idleTeaseIds.includes(spot.id) && peek?.spotId !== spot.id}
                 animalId={animalId}
                 isTarget={isTarget}
+                surprise={surprises[spot.id] ?? null}
+                peek={peek?.spotId === spot.id ? peek.dir : null}
                 onOpen={() => {
-                  if (!placement) {
-                    sound.flap()
-                    sound.rustle()
-                    setSpotState((prev) => ({ ...prev, [spot.id]: { open: true, collected: false } }))
-                    if (closeTimers.current[spot.id]) window.clearTimeout(closeTimers.current[spot.id])
-                    closeTimers.current[spot.id] = window.setTimeout(() => {
-                      setSpotState((prev) => ({ ...prev, [spot.id]: { open: false, collected: false } }))
-                    }, 1500)
-                    return
-                  }
-                  openSpot(spot.id)
+                  markAction()
+                  if (!placement) openSurprise(spot.id)
+                  else openSpot(spot.id)
                 }}
                 onCollect={() => {
+                  markAction()
                   if (animalId && isTarget) collectAnimal(spot.id, animalId)
                 }}
               />
@@ -232,10 +363,19 @@ export function ScenePlayer({ sceneId, progress, onToggleMute, onHome, onComplet
               </motion.div>
             )}
           </AnimatePresence>
+
+          <AnimatePresence>
+            {burst && (
+              <FindBurst
+                key={burst}
+                kind={burst}
+                onDone={() => setBurst(null)}
+              />
+            )}
+          </AnimatePresence>
         </div>
       </div>
 
-      {/* Find These tray */}
       <div className="relative z-20 mt-2 rounded-3xl bg-white/95 px-3 py-3 shadow-lg">
         <p className="mb-2 text-center text-sm font-black uppercase tracking-wide text-slate-500">
           Find These!
@@ -270,7 +410,13 @@ export function ScenePlayer({ sceneId, progress, onToggleMute, onHome, onComplet
       </div>
 
       {celebrating && (
-        <CelebrationModal stars={3} onReplay={resetRound} onHome={onHome} />
+        <CelebrationModal
+          stars={earnedStars}
+          hintsUsed={hintsUsed}
+          newStickers={newStickers}
+          onReplay={resetRound}
+          onHome={onHome}
+        />
       )}
     </div>
   )

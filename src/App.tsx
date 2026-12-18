@@ -10,6 +10,7 @@ import {
   setSceneStars,
   setSoundMuted,
   unlockAllWorlds,
+  unlockAnimalStickers,
 } from './utils/storage'
 import { installAudioUnlock, setMuted, sound } from './utils/sound'
 
@@ -62,8 +63,11 @@ export default function App() {
           progress={progress}
           onToggleMute={toggleMute}
           onHome={() => setScreen({ name: 'home' })}
-          onComplete={(sceneId, stars) => {
-            setProgress((prev) => setSceneStars(prev, sceneId, stars))
+          onComplete={(sceneId, stars, foundThisRound) => {
+            setProgress((prev) => {
+              const withStars = setSceneStars(prev, sceneId, stars)
+              return unlockAnimalStickers(withStars, foundThisRound)
+            })
           }}
         />
       )}
